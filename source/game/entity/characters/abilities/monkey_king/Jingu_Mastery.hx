@@ -19,17 +19,17 @@ class Jingu_Mastery extends Ability
 	{
 		super.functionSpell();
 
-		if (!attackEntity.hasEffectType(Jingu_Mastery_Effet) && !selfEntity.hasEffectType(Jingu_Mastery_Effect))
+		if (!targetEntity.hasEffectType(Jingu_Mastery_Effet) && !selfEntity.hasEffectType(Jingu_Mastery_Effect))
 		{
-			if (attackEntity.typeEntity == CHARACTER)
-				attackEntity.addEffect(new Jingu_Mastery_Effet(selfEntity, damage,lifesteal));
+			if (targetEntity.typeEntity == CHARACTER)
+				targetEntity.addEffect(new Jingu_Mastery_Effet(selfEntity, damage,lifesteal));
 		}
 
-		if (attackEntity.hasEffectType(Jingu_Mastery_Effet)
+		if (targetEntity.hasEffectType(Jingu_Mastery_Effet)
 			&& !selfEntity.hasEffectType(Jingu_Mastery_Effect)
-			&& attackEntity.typeEntity == CHARACTER)
+			&& targetEntity.typeEntity == CHARACTER)
 		{
-			for (i in attackEntity.effects)
+			for (i in targetEntity.effects)
 			{
 				if (Std.isOfType(i, Jingu_Mastery_Effet))
 				{

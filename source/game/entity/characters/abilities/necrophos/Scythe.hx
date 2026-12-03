@@ -27,7 +27,7 @@ class Scythe extends Ability
     override function functionSpell() 
     {
         Sound.playCharacter('necrophos','reapers_scythe_begin');
-        enemyEntity.addEffect(new Effect_Necrophos_Scythe(cof,selfEntity,perm_bonus));
+		targetEntity.addEffect(new Effect_Necrophos_Scythe(cof, selfEntity, perm_bonus));
     }
 }
 class Effect_Necrophos_Scythe extends Effect

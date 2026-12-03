@@ -55,10 +55,9 @@ class Ability extends FlxGroup
 	public var isOnCoolDown:Bool = false;
 
 	public var selfEntity:Entity;
-	public var enemyEntity:Entity;
-	public var justEntity:Entity;
-	public var aliasEntity:Entity;
-	public var attackEntity:Entity;
+	public var targetEntity:Entity;
+
+
 	public var mouseX:Float;
 	public var mouseY:Float;
 	public var storedOptionsPoints:Array<String> = [];
@@ -161,9 +160,9 @@ class Ability extends FlxGroup
 		}
 		if (!selfEntity.dead)
 		{
-			if (enemyEntity != null)
+			if (targetEntity != null)
 			{
-				if (enemyEntity.dead == true && isOnCast)
+				if (targetEntity.dead == true && isOnCast)
 				{
 					this.cancelCast();
 				}
@@ -233,6 +232,36 @@ class Ability extends FlxGroup
 
 	public function activity()
 	{
+		if (typeAbility == directional_entity)
+		{
+			for (entity in PlayState.groupEntities)
+			{
+				if (entity != selfEntity && !entity.dead)
+				{
+					if (FlxCollision.pixelPerfectCheck(rangeHitBox, entity.entityHitbox)
+						&& entity.entityHitbox.overlapsPoint(FlxG.mouse.getWorldPosition()))
+					{
+						targetEntity = entity;
+						if (castTime <= 0)
+						{
+							functionSpell();
+							clearActivity();
+							break;
+						}
+						else
+						{
+							if (isOnCast == false)
+							{
+								selfEntity.addDisableControl([disable_movement, disable_ability, disable_attack, disable_items]);
+								castTimeStored = castTime;
+								isOnCast = true;
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
 		if (typeAbility == directional_entity_enemy_character)
 		{
 			for (player in PlayState.groupEntities)
@@ -244,7 +273,7 @@ class Ability extends FlxGroup
 						if (FlxCollision.pixelPerfectCheck(rangeHitBox, player.entityHitbox)
 							&& player.entityHitbox.overlapsPoint(FlxG.mouse.getWorldPosition()))
 						{
-							enemyEntity = player;
+							targetEntity = player;
 							if (castTime <= 0)
 							{
 								functionSpell();

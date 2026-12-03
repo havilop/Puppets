@@ -418,10 +418,7 @@ class Entity extends FlxGroup
 		{
 			dead = true;
 
-			for (i in groupAbilities)
-			{
-				i.cancelCast();
-			}
+			cancelActions();
 
 			for (i in effects)
 			{
@@ -478,6 +475,8 @@ class Entity extends FlxGroup
 
 	public function setEntityPosition(?X:Null<Float>, ?Y:Null<Float>)
 	{
+		cancelMovement();
+
 		if (X != null || Y != null)
 		{
 			entityHitbox.x = X != null ? X : 0;
@@ -1204,12 +1203,22 @@ class Entity extends FlxGroup
 
 		if (FlxG.keys.anyJustPressed([Data.getKey(cancel)]))
 		{
-			cancelMovement();
-			cancelAttack();
-			for (i in groupAbilities)
-			{
-				i.cancelCast();
-			}
+			cancelActions();
+		}
+	}
+
+	public function cancelActions()
+	{
+		cancelMovement();
+		cancelAttack();
+
+		for (i in groupAbilities)
+		{
+			i.cancelCast();
+		}
+		for (i in groupItems)
+		{
+			i.ability.cancelCast();
 		}
 	}
 
@@ -1227,7 +1236,7 @@ class Entity extends FlxGroup
 			{
 				if (i.typeAbility == attack)
 				{
-					i.attackEntity = this;
+					i.targetEntity = this;
 					i.activatePassive();
 				}
 			}
@@ -1236,7 +1245,7 @@ class Entity extends FlxGroup
 			{
 				if (i.ability.typeAbility == attack)
 				{
-					i.ability.attackEntity = this;
+					i.ability.targetEntity = this;
 					i.ability.activatePassive();
 				}
 			}
@@ -1277,7 +1286,6 @@ class Entity extends FlxGroup
 
 	function position()
 	{
-
 		rangeXpHitBox.x = entityHitbox.x - rangeXpHitBox.radius + (entityHitbox.width / 2);
 		rangeXpHitBox.y = entityHitbox.y - rangeXpHitBox.radius + (entityHitbox.height / 2);
 
@@ -1346,7 +1354,6 @@ class Entity extends FlxGroup
 		if (PlayState.selfEntity == this)
 			PlayState.setFocusOnPlayerAndUpdateHud(PlayState.selfEntity, true, WHAT);
 	}
-
 }
 
 class VisualEffect_Attack_Missed extends VisualEffect

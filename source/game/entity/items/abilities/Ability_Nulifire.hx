@@ -11,6 +11,6 @@ class Ability_Nulifire extends Ability
     override function functionSpell() {
         super.functionSpell();
 
-        enemyEntity.applieDispell(true);
+		targetEntity.applieDispell(true);
     }
 }

@@ -4,6 +4,7 @@ class Tower extends Entity
 {
 	public function new(TEAM:PuppetsTeamEnum) 
     {
+		baseRangeAttack = 500;
         super();
 		team = TEAM;
         typeEntity = BUILDING;

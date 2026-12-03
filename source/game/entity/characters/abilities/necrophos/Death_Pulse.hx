@@ -12,7 +12,7 @@ class Death_Pulse extends Ability
 
 	public function new()
 	{
-		super(false, 250, non_directional_aura, 0, 0, 0, 4, false, "assets/player/characters/necrophos/death_pulse.png");
+		super(false, 250, non_directional_aura, 0.07, 0, 0, 4, false, "assets/player/characters/necrophos/death_pulse.png");
 		this.description = "The hero releases the skulls on enemy and deals damage, and heal himself";
 		super.setOptionPoint("range", [250, 300, 325, 340]);
 		super.setOptionPoint("cooldown", [0, 7, 6, 5]);

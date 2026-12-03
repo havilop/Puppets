@@ -12,7 +12,7 @@ class Follow_Of_Death extends Ability
     override function functionSpell() {
         super.functionSpell();
 
-        enemyEntity.addEffect(new Follow_Of_Death_Effect(selfEntity));
+		targetEntity.addEffect(new Follow_Of_Death_Effect(selfEntity));
         
     } 
 }

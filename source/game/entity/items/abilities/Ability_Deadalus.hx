@@ -14,21 +14,21 @@ class Abilitiy_Deadalus extends Ability
 	{
 		super.functionSpell();
 
-		if (attackEntity != null)
+		if (targetEntity != null)
 		{
-			if (attackEntity.typeEntity != BUILDING && attackEntity.typeEntity != WARD && attackEntity.typeEntity != COURIER)
+			if (targetEntity.typeEntity != BUILDING && targetEntity.typeEntity != WARD && targetEntity.typeEntity != COURIER)
 			{
 				var number = FlxG.random.float(0, 100);
 
 				if (number <= chance)
 				{
-					if (attackEntity != null)
+					if (targetEntity != null)
 					{
 						var damage = (selfEntity.damagePhysic + (selfEntity.damagePhysic * 125 / 100)) - selfEntity.damagePhysic;
-						attackEntity.takeDamage(physic, damage, selfEntity);
+						targetEntity.takeDamage(physic, damage, selfEntity);
 						chance = 25;
 
-						attackEntity.addVisualEffect(new CRIT_VisualEffect(damage));
+						targetEntity.addVisualEffect(new CRIT_VisualEffect(damage));
 					}
 				}
 				else

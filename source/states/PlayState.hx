@@ -14,6 +14,7 @@ import game.entity.items.Boots_Of_Speed;
 import game.entity.items.Deadalus;
 import game.entity.items.Nulifire;
 import game.entity.items.Radiance;
+import game.entity.items.Teleport;
 import openfl.display.BitmapData;
 import openfl.system.System;
 import sys.FileSystem;
@@ -1896,7 +1897,8 @@ class StoreHud extends FlxSpriteGroup
 		{section: "advanced", item: new Radiance()},
 		{section: "advanced", item: new Deadalus()},
 		{section: "advanced", item: new Blink_Dagger()},
-		{section: "advanced", item: new Nulifire()}
+		{section: "advanced", item: new Nulifire()},
+		{section: "base", item: new Teleport()}
 	];
 
 	public var bg:FlxSprite;	
