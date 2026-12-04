@@ -311,22 +311,28 @@ class Entity extends FlxGroup
 
 			if (storedAttackingTime >= rateAttack)
 			{
-				if (typeAttack == MELEE)
-				{
-					if (!attackEntity.dead)
-					{
-						var random = FlxG.random.int(1, 4);
+				var random = FlxG.random.int(1, 3);
 
-						FlxG.sound.play('assets/player/sounds/melee' + random + '.ogg');
+				var nameClass = Type.getClassName(Type.getClass(this)).toLowerCase().split('.');
+				var nameCharacter = nameClass[nameClass.length - 1];
+
+				if (!attackEntity.dead)
+				{
+					if (typeAttack == MELEE)
+					{
+						FlxG.sound.play('assets/player/characters/' + nameCharacter + '/attack/' + 'attack' + random + '.ogg');
 
 						attackEntity.applieAttack(damagePhysic, this);
 					}
+					if (typeAttack == RANGE)
+					{
+						add(new ProjectileRangeAttack(this, attackEntity, random));
+
+						FlxG.sound.play('assets/player/characters/' + nameCharacter + '/attack/' + 'attack' + random + '.ogg');
+					}
+
+					cancelAttack();
 				}
-
-				if (typeAttack == RANGE)
-					add(new ProjectileRangeAttack(this, attackEntity));
-
-				cancelAttack();
 			}
 		}
 
@@ -1391,11 +1397,13 @@ class ProjectileRangeAttack extends FlxSprite
 {
 	var _target:Entity;
 	var _hwoOwned:Entity;
+	var _random:Int = 0;
 
-	public function new(hwoOwned:Entity, target:Entity)
+	public function new(hwoOwned:Entity, target:Entity, random:Int)
 	{
 		_hwoOwned = hwoOwned;
 		_target = target;
+		_random = random;
 		super(0, 0);
 
 		this.makeGraphic(25, 5);
@@ -1416,9 +1424,10 @@ class ProjectileRangeAttack extends FlxSprite
 
 		if (this.overlaps(_target.entityHitbox))
 		{
-			var random = FlxG.random.int(1, 4);
+			var nameClass = Type.getClassName(Type.getClass(_hwoOwned)).toLowerCase().split('.');
+			var nameCharacter = nameClass[nameClass.length - 1];
 
-			FlxG.sound.play('assets/player/sounds/projectile' + random + '.ogg');
+			FlxG.sound.play('assets/player/characters/' + nameCharacter + '/attack/' + 'attack_impact' + _random + '.ogg', 0.4);
 
 			_target.applieAttack(_hwoOwned.damagePhysic, _hwoOwned);
 			this.destroy();

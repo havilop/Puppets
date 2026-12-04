@@ -8,6 +8,7 @@ import flixel.tweens.FlxTween;
 import flixel.ui.FlxBar.FlxBarFillDirection;
 import game.entity.buildings.tower.Tower;
 import game.entity.characters.Monkey_King;
+import game.entity.characters.Necrophos;
 import game.entity.items.Blink_Dagger;
 import game.entity.items.Boots;
 import game.entity.items.Boots_Of_Speed;
@@ -155,6 +156,9 @@ class PlayState extends PuppetsState
 
 		addHud();
 
+		var t = new Necrophos();
+		selfEntity = t;
+
 		isInitialized = true;
 
 		super.create();
@@ -166,7 +170,7 @@ class PlayState extends PuppetsState
 
 		if (FlxG.keys.justPressed.ONE)
 		{
-			addPlayer("Necrophos", people, true);
+			addPlayer("Monkey_King", people, true);
 		}
 
 		if (FlxG.keys.justPressed.THREE)
@@ -380,7 +384,8 @@ class PlayState extends PuppetsState
 		{
 			if (FlxG.keys.justPressed.X)
 			{
-				setFocusOnPlayerAndUpdateHud(clientSelfEntity);
+				if (clientSelfEntity != null)
+					setFocusOnPlayerAndUpdateHud(clientSelfEntity);
 			}
 			if (FlxG.keys.pressed.X)
 			{
@@ -511,7 +516,7 @@ class PlayState extends PuppetsState
 	{
 		if (isInitialized && !isInitJust)
 		{
-			// addHud();
+
 
 			isInitJust = true;
 		}
@@ -750,46 +755,46 @@ class PlayState extends PuppetsState
 
 	public static function updateHudValues()
 	{
+		groupHud.visible = true;
+
+		if (!isDraggingItem)
+			choosenItemSprite.y = FlxG.height * 2;
+
+		if (abilitiesHud.length >= 7)
+		{
+			centerHud.setGraphicSize((70 * abilitiesHud.length - 10) + 20, centerHud.height);
+			centerHud.updateHitbox();
+		}
+		else
+		{
+			centerHud.setGraphicSize(482, centerHud.height);
+			centerHud.updateHitbox();
+		}
+
+		centerHud.x = (FlxG.width - centerHud.width) / 2;
+		centerHud.y = FlxG.height - centerHud.height;
+
+		itemsBgHud.x = centerHud.x + centerHud.width;
+		itemsBgHud.y = FlxG.height - itemsBgHud.height;
+
+		leftHud.x = centerHud.x - leftHud.width;
+		leftHud.y = FlxG.height - leftHud.height;
+
+		rightHud.x = FlxG.width - rightHud.width;
+		rightHud.y = FlxG.height - rightHud.height;
+
+		itemsHud.y = itemsBgHud.y + 8;
+
+		abilitiesHud.y = centerHud.y + centerHud.height - 80;
+
+		itemsHud.x = itemsBgHud.x + 10;
+
+		textNameCharacter.text = selfEntity != null ? selfEntity.name + "" : "null";
+		textNameCharacter.y = centerHud.y + 2;
+		textNameCharacter.x = centerHud.x + ((centerHud.width - textNameCharacter.fieldWidth) / 2);
+
 		if (selfEntity != null)
 		{
-			groupHud.visible = true;
-
-			if (!isDraggingItem)
-				choosenItemSprite.y = FlxG.height * 2;
-
-			if (abilitiesHud.length >= 7)
-			{
-				centerHud.setGraphicSize((70 * abilitiesHud.length - 10) + 20, centerHud.height);
-				centerHud.updateHitbox();
-			}
-			else
-			{
-				centerHud.setGraphicSize(482, centerHud.height);
-				centerHud.updateHitbox();
-			}
-
-			centerHud.x = (FlxG.width - centerHud.width) / 2;
-			centerHud.y = FlxG.height - centerHud.height;
-
-			itemsBgHud.x = centerHud.x + centerHud.width;
-			itemsBgHud.y = FlxG.height - itemsBgHud.height;
-
-			leftHud.x = centerHud.x - leftHud.width;
-			leftHud.y = FlxG.height - leftHud.height;
-
-			rightHud.x = FlxG.width - rightHud.width;
-			rightHud.y = FlxG.height - rightHud.height;
-
-			itemsHud.y = itemsBgHud.y + 8;
-
-			abilitiesHud.y = centerHud.y + centerHud.height - 80;
-
-			itemsHud.x = itemsBgHud.x + 10;
-
-			textNameCharacter.text = selfEntity.name;
-			textNameCharacter.y = centerHud.y + 2;
-			textNameCharacter.x = centerHud.x + ((centerHud.width - textNameCharacter.fieldWidth) / 2);
-
 			if (selfEntity.enemy)
 			{
 				healthBarHud.createColoredFilledBar(FlxColor.RED);
@@ -800,87 +805,89 @@ class PlayState extends PuppetsState
 				healthBarHud.createColoredFilledBar(FlxColor.LIME);
 				healthBarHud.createColoredEmptyBar(FlxColor.fromRGB(0, 55, 0));
 			}
+		}
 
-			healthBarHud.x = (FlxG.width - healthBarHud.width) / 2;
-			healthBarHud.y = textNameCharacter.y + textNameCharacter.fieldHeight;
-			healthBarHud.setRange(0, selfEntity.maxhealth);
-			healthBarHud.value = selfEntity.health;
+		healthBarHud.x = (FlxG.width - healthBarHud.width) / 2;
+		healthBarHud.y = textNameCharacter.y + textNameCharacter.fieldHeight;
+		healthBarHud.setRange(0, selfEntity != null ? selfEntity.maxhealth : 1);
+		healthBarHud.value = selfEntity != null ? selfEntity.health : 1;
 
-			manaBarHud.x = (FlxG.width - manaBarHud.width) / 2;
-			manaBarHud.y = healthBarHud.y + healthBarHud.height + 5;
-			manaBarHud.setRange(0, selfEntity.maxmana);
-			manaBarHud.value = selfEntity.mana;
+		manaBarHud.x = (FlxG.width - manaBarHud.width) / 2;
+		manaBarHud.y = healthBarHud.y + healthBarHud.height + 5;
+		manaBarHud.setRange(0, selfEntity != null ? selfEntity.maxmana : 1);
+		manaBarHud.value = selfEntity != null ? selfEntity.mana : 1;
 
-			xpBarHud.x = centerHud.x - 20;
-			xpBarHud.y = manaBarHud.y + 4;
-			xpBarHud.setRange(0, selfEntity.maxXp);
-			xpBarHud.value = selfEntity.xp;
+		xpBarHud.x = centerHud.x - 20;
+		xpBarHud.y = manaBarHud.y + 4;
+		xpBarHud.setRange(0, selfEntity != null ? selfEntity.maxXp : 1);
+		xpBarHud.value = selfEntity != null ? selfEntity.xp : 1;
 
-			if (xpBarHud.overlapsPoint(FlxG.mouse.getWorldPosition(cameraHud)))
+		if (xpBarHud.overlapsPoint(FlxG.mouse.getWorldPosition(cameraHud)))
+		{
+			if (selfEntity != null)
 			{
 				if (!selfEntity.enemy)
 					selfEntity.rangeXpHitBox.visible = true;
 			}
-			else
-			{
-				selfEntity.rangeXpHitBox.visible = false;
-			}
-
-			textLevelHud.text = selfEntity.level + '';
-			textLevelHud.x = xpBarHud.x + (xpBarHud.width / 2) - (textLevelHud.fieldWidth / 2);
-			textLevelHud.y = xpBarHud.y - textLevelHud.fieldHeight + 4;
-
-			textHealthHud.text = Std.int(selfEntity.health) + ' / ' + selfEntity.maxhealth;
-			textHealthHud.x = healthBarHud.x + (healthBarHud.width / 2) - (textHealthHud.fieldWidth / 2);
-			textHealthHud.y = healthBarHud.y + (healthBarHud.height / 2) - (textHealthHud.fieldHeight / 2);
-
-			textManaHud.text = Std.int(selfEntity.mana) + ' / ' + selfEntity.maxmana;
-			textManaHud.x = manaBarHud.x + (manaBarHud.width / 2) - (textManaHud.fieldWidth / 2);
-			textManaHud.y = manaBarHud.y + (manaBarHud.height / 2) - (textManaHud.fieldHeight / 2);
-
-			if (selfEntity.enemy)
-				textRegenHealthHud.setFormat(Path.font, 15, FlxColor.RED, null, OUTLINE, FlxColor.fromRGB(55, 0, 0));
-			else
-				textRegenHealthHud.setFormat(Path.font, 15, FlxColor.LIME, null, OUTLINE, FlxColor.fromRGB(0, 55, 0));
-
-			textRegenHealthHud.text = "+" + selfEntity.health_regeneration;
-			textRegenHealthHud.x = healthBarHud.x + healthBarHud.width - textRegenHealthHud.fieldWidth;
-			textRegenHealthHud.y = healthBarHud.y;
-
-			textRegenManaHud.text = "+" + selfEntity.mana_regeneration;
-			textRegenManaHud.x = manaBarHud.x + manaBarHud.width - textRegenManaHud.fieldWidth;
-			textRegenManaHud.y = manaBarHud.y;
-
-			if (selfEntity.enemy)
-			{
-				textCoins.text = "" + 0;
-			}
-			else
-			{
-				textCoins.text = selfEntity.coins + "";
-			}
-
-			imageCoins.x = rightHud.x + 20;
-			imageCoins.y = rightHud.y + 8;
-			textCoins.x = imageCoins.x + imageCoins.width + 5;
-			textCoins.y = imageCoins.y;
-
-			buttonOpenStore.x = rightHud.x + 12;
-			buttonOpenStore.y = imageCoins.y + imageCoins.height + 5;
-
-			textPlayerStats.x = 0;
-			textPlayerStats.y = 0;
-			textPlayerStats.text = 'K: ' + selfEntity.kills + ' | ' + 'D: ' + selfEntity.deaths + ' | ' + 'A: ' + selfEntity.assists;
-
-			textRespawnTime.visible = selfEntity.dead ? true : false;
-			textRespawnTime.text = (selfEntity.respawnTime - Std.int(selfEntity.currentRespawnTime)) + "";
-			textRespawnTime.x = xpBarHud.x - 50;
-			textRespawnTime.y = xpBarHud.y + (xpBarHud.height / 2);
 		}
 		else
 		{
-			groupHud.visible = false;
+			if (selfEntity != null)
+			{
+				selfEntity.rangeXpHitBox.visible = false;
+			}
 		}
+
+		textLevelHud.text = selfEntity != null ? selfEntity.level + '' : "";
+		textLevelHud.x = xpBarHud.x + (xpBarHud.width / 2) - (textLevelHud.fieldWidth / 2);
+		textLevelHud.y = xpBarHud.y - textLevelHud.fieldHeight + 4;
+
+		textHealthHud.text = selfEntity != null ? Std.int(selfEntity.health) + ' / ' + selfEntity.maxhealth : "";
+		textHealthHud.x = healthBarHud.x + (healthBarHud.width / 2) - (textHealthHud.fieldWidth / 2);
+		textHealthHud.y = healthBarHud.y + (healthBarHud.height / 2) - (textHealthHud.fieldHeight / 2);
+
+		textManaHud.text = selfEntity != null ? Std.int(selfEntity.mana) + ' / ' + selfEntity.maxmana : "";
+		textManaHud.x = manaBarHud.x + (manaBarHud.width / 2) - (textManaHud.fieldWidth / 2);
+		textManaHud.y = manaBarHud.y + (manaBarHud.height / 2) - (textManaHud.fieldHeight / 2);
+
+		if (selfEntity.enemy && selfEntity != null)
+			textRegenHealthHud.setFormat(Path.font, 15, FlxColor.RED, null, OUTLINE, FlxColor.fromRGB(55, 0, 0));
+		else
+			textRegenHealthHud.setFormat(Path.font, 15, FlxColor.LIME, null, OUTLINE, FlxColor.fromRGB(0, 55, 0));
+
+		textRegenHealthHud.text = selfEntity != null ? "+" + selfEntity.health_regeneration : "";
+		textRegenHealthHud.x = healthBarHud.x + healthBarHud.width - textRegenHealthHud.fieldWidth;
+		textRegenHealthHud.y = healthBarHud.y;
+
+		textRegenManaHud.text = selfEntity != null ? "+" + selfEntity.mana_regeneration : "";
+		textRegenManaHud.x = manaBarHud.x + manaBarHud.width - textRegenManaHud.fieldWidth;
+		textRegenManaHud.y = manaBarHud.y;
+
+		if (selfEntity.enemy && selfEntity != null)
+		{
+			textCoins.text = "" + 0;
+		}
+		else
+		{
+			textCoins.text = selfEntity != null ? selfEntity.coins + "" : "";
+		}
+
+		imageCoins.x = rightHud.x + 20;
+		imageCoins.y = rightHud.y + 8;
+		textCoins.x = imageCoins.x + imageCoins.width + 5;
+		textCoins.y = imageCoins.y;
+
+		buttonOpenStore.x = rightHud.x + 12;
+		buttonOpenStore.y = imageCoins.y + imageCoins.height + 5;
+
+		textPlayerStats.x = 0;
+		textPlayerStats.y = 0;
+		textPlayerStats.text = selfEntity != null ? 'K: ' + selfEntity.kills + ' | ' + 'D: ' + selfEntity.deaths + ' | ' + 'A: ' + selfEntity.assists : "";
+
+		textRespawnTime.visible = selfEntity != null ? selfEntity.dead ? true : false : false;
+		textRespawnTime.text = selfEntity != null ? (selfEntity.respawnTime - Std.int(selfEntity.currentRespawnTime)) + "" : "";
+		textRespawnTime.x = xpBarHud.x - 50;
+		textRespawnTime.y = xpBarHud.y + (xpBarHud.height / 2);
 	}
 
 	function applieWorldSettings()
@@ -897,6 +904,22 @@ class PlayState extends PuppetsState
 		playerr.typeEntity = CHARACTER;
 		playerr.team = Team;
 		groupEntities.add(playerr);
+	}
+	public function removePlayer(ENTITY:Entity)
+	{
+		if (ENTITY.isClient)
+		{
+			clientSelfEntity = null;
+		}
+
+		groupEntities.remove(ENTITY, true);
+		ENTITY.destroy();
+
+		if (clientSelfEntity != null)
+		{
+			updateVisualForEnemy();
+		}
+		upItemsHud.updateHud();
 	}
 }
 
@@ -1632,16 +1655,20 @@ class ItemHud extends FlxSpriteGroup
 
 				if (FlxG.mouse.justPressedRight)
 				{
-					if (PlayState.clientSelfEntity.coins >= item.cost)
+					if (PlayState.clientSelfEntity != null)
 					{
-						PlayState.clientSelfEntity.coins -= item.cost;
+						if (PlayState.clientSelfEntity.coins >= item.cost)
+						{
+							PlayState.clientSelfEntity.coins -= item.cost;
 
-						var i = Type.createInstance(Type.getClass(item), []);
-						PlayState.clientSelfEntity.addItem(i);
-					}
-					else
-					{
-						PlayState.error('Not Enough Coins!');
+							var i = Type.createInstance(Type.getClass(item), []);
+
+							PlayState.clientSelfEntity.addItem(i);
+						}
+						else
+						{
+							PlayState.error('Not Enough Coins!');
+						}
 					}
 				}
 			}
@@ -1901,7 +1928,7 @@ class StoreHud extends FlxSpriteGroup
 		{section: "base", item: new Teleport()}
 	];
 
-	public var bg:FlxSprite;	
+	public var bg:FlxSprite;
 	public var isOpen:Bool = false;
 
 	var rectSection:FlxSprite;
